@@ -119,7 +119,7 @@ export default function HelpPage() {
             "Browse universities and click 'Add to Compare' on university cards",
             "Select 2-4 universities to compare",
             "View side-by-side comparison of key metrics",
-            "Export comparison as PDF for your records",
+            // "Export comparison as PDF for your records",
             "Share comparisons with family or advisors"
           ]
         }

@@ -135,7 +135,7 @@ export default function ComparePage() {
               <X size={18} />
               Clear All
             </button>
-            <button
+            {/* <button
               onClick={exportPDF}
               className="flex items-center gap-2 border px-4 py-2 rounded-lg transition-all"
               style={{borderColor: '#1a3a52', color: '#1a3a52'}}
@@ -150,7 +150,7 @@ export default function ComparePage() {
             >
               <FileDown size={18} />
               Export PDF
-            </button>
+            </button> */}
           </div>
         </div>
 

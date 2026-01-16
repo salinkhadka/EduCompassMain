@@ -14,7 +14,8 @@ import {
   Users,
   Award,
   GraduationCap,
-  Globe
+  Globe,
+  X
 } from 'lucide-react';
 
 const NAVY = "#1a3a52";
@@ -25,9 +26,16 @@ export default function SavedUniversitiesPage() {
   const { data: savedData, isLoading } = useSavedUniversities({ enabled: true });
   const removeUniversity = useRemoveSavedUniversity();
   
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
-  const [sortBy, setSortBy] = useState('recent'); // 'recent', 'name', 'ranking', 'tuition'
+  const [viewMode, setViewMode] = useState('grid');
+  const [sortBy, setSortBy] = useState('recent');
   const [toast, setToast] = useState(null);
+
+  // State for the delete confirmation modal
+  const [deleteModal, setDeleteModal] = useState({ 
+    isOpen: false, 
+    id: null, 
+    name: null 
+  });
 
   const savedUniversities = savedData?.data || [];
 
@@ -36,12 +44,23 @@ export default function SavedUniversitiesPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const handleRemove = async (universityId, universityName) => {
-    if (!window.confirm(`Remove ${universityName} from saved universities?`)) return;
-    
+  // Opens the modal instead of window.confirm
+  const handleRemoveClick = (universityId, universityName) => {
+    setDeleteModal({
+      isOpen: true,
+      id: universityId,
+      name: universityName
+    });
+  };
+
+  // Performs the actual deletion
+  const handleConfirmRemove = async () => {
+    if (!deleteModal.id) return;
+
     try {
-      await removeUniversity.mutateAsync(universityId);
+      await removeUniversity.mutateAsync(deleteModal.id);
       showToast('University removed successfully');
+      setDeleteModal({ isOpen: false, id: null, name: null });
     } catch (error) {
       showToast('Failed to remove university');
     }
@@ -105,7 +124,7 @@ export default function SavedUniversitiesPage() {
                 <TrendingUp className="h-4 w-4" />
                 New comparison
               </button>
-              <button 
+              {/* <button 
                 className="px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2"
                 style={{ backgroundColor: GOLD }}
                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#c49d2e'}
@@ -113,7 +132,7 @@ export default function SavedUniversitiesPage() {
               >
                 <Download className="h-4 w-4" />
                 Export
-              </button>
+              </button> */}
             </div>
           )}
         </div>
@@ -277,7 +296,7 @@ export default function SavedUniversitiesPage() {
                   </div>
 
                   <button
-                    onClick={() => handleRemove(universityId, name)}
+                    onClick={() => handleRemoveClick(universityId, name)}
                     disabled={removeUniversity.isPending}
                     className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                     title="Remove from saved"
@@ -339,6 +358,46 @@ export default function SavedUniversitiesPage() {
             <GraduationCap className="h-5 w-5" />
             Browse Universities
           </button>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-fade-in relative">
+            <button 
+              onClick={() => setDeleteModal({ isOpen: false, id: null, name: null })}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            
+            <div className="mb-4">
+              <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4 text-red-600">
+                <Trash2 className="h-6 w-6" />
+              </div>
+              <h3 className="text-xl font-bold mb-2" style={{ color: NAVY }}>Remove University?</h3>
+              <p className="text-gray-600">
+                Are you sure you want to remove <span className="font-semibold">{deleteModal.name}</span> from your saved universities?
+              </p>
+            </div>
+            
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setDeleteModal({ isOpen: false, id: null, name: null })}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmRemove}
+                disabled={removeUniversity.isPending}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
+              >
+                {removeUniversity.isPending ? 'Removing...' : 'Remove'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
